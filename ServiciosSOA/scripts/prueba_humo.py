@@ -86,6 +86,18 @@ r = cli.post(ESB + "/pedidos", headers=K1, json={"clienteId": "CLI-0003", "canal
 ok(f"SRV01 validación de contrato → HTTP {r.status_code}", r.status_code == 400 and r.json()["data"]["error"]["campos"], r.json()["data"])
 r = cli.get(ESB + "/pedidos/PED-999999", headers=K1); ok(f"SRV01 pedido inexistente → HTTP {r.status_code}", r.status_code == 404, r.json()["data"])
 r = cli.get(ESB + "/noexiste", headers=K1); ok(f"ESB ruta inexistente → HTTP {r.status_code}", r.status_code == 404, r.json()["data"])
+# Alcance del distribuidor: CON02 (X-Cliente CLI-0001) no ve recursos de otros clientes; CON01 sí
+if ped.get("pedidoId"):
+    dd = cli.get(ESB + "/despachos", params={"pedidoId": ped["pedidoId"]}, headers=K1).json()["data"]
+    if dd:
+        r = cli.get(ESB + f"/despachos/{dd[0]['despachoId']}", headers=K2); ok(f"CON02 despacho de otro cliente → HTTP {r.status_code}", r.status_code == 404, r.json()["data"])
+        r = cli.get(ESB + f"/despachos/{dd[0]['despachoId']}", headers=K1); ok(f"CON01 mismo despacho → HTTP {r.status_code}", r.status_code == 200)
+    r = cli.get(ESB + f"/pedidos/{ped['pedidoId']}", headers=K2); ok(f"CON02 pedido de otro cliente → HTTP {r.status_code}", r.status_code == 404, r.json()["data"])
+    r = cli.get(ESB + "/despachos", params={"pedidoId": ped["pedidoId"]}, headers=K2); ok(f"CON02 tracking de pedido ajeno → HTTP {r.status_code}", r.status_code == 404)
+d = cli.get(ESB + "/despachos", headers=K2).json(); mios = {p["pedidoId"] for p in cli.get(ESB + "/pedidos", headers=K2).json()["data"]}
+ok("CON02 lista de despachos solo con sus pedidos", d["ok"] and all(x["pedidoId"] in mios for x in d["data"]), len(d["data"]))
+d = cli.get(ESB + "/notificaciones", headers=K2).json(); ok("CON02 notificaciones solo de sus pedidos", d["ok"] and all(x["pedidoId"] in mios or not x["pedidoId"] for x in d["data"]), len(d["data"]))
+r = cli.get(ESB + "/clientes/CLI-0003", headers=K2); ok(f"CON02 cliente ajeno → HTTP {r.status_code}", r.status_code == 404)
 d = cli.get(ESB + "/_trazas", params={"n": 3}).json(); ok("ESB trazas de mediación", isinstance(d, list), d[:1])
 
 if not a.sin_portales:

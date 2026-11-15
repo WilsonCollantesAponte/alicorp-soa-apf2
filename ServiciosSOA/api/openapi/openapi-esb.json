@@ -72,12 +72,12 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionESB"
                 }
               }
             }
@@ -86,180 +86,12 @@
       }
     },
     "/esb/v1/{prefijo}/{resto}": {
-      "get": {
-        "tags": [
-          "ESB – mediación"
-        ],
-        "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo___resto__get",
-        "parameters": [
-          {
-            "name": "prefijo",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prefijo"
-            }
-          },
-          {
-            "name": "resto",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Resto"
-            }
-          },
-          {
-            "name": "x-api-key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "con01-demo-key | con02-demo-key",
-              "title": "X-Api-Key"
-            },
-            "description": "con01-demo-key | con02-demo-key"
-          },
-          {
-            "name": "x-usuario",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "anonimo",
-              "title": "X-Usuario"
-            }
-          },
-          {
-            "name": "x-cliente",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Cliente"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "ESB – mediación"
-        ],
-        "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo___resto__get",
-        "parameters": [
-          {
-            "name": "prefijo",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prefijo"
-            }
-          },
-          {
-            "name": "resto",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Resto"
-            }
-          },
-          {
-            "name": "x-api-key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "con01-demo-key | con02-demo-key",
-              "title": "X-Api-Key"
-            },
-            "description": "con01-demo-key | con02-demo-key"
-          },
-          {
-            "name": "x-usuario",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "anonimo",
-              "title": "X-Usuario"
-            }
-          },
-          {
-            "name": "x-cliente",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Cliente"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
       "patch": {
         "tags": [
           "ESB – mediación"
         ],
         "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo___resto__get",
+        "operationId": "mediar_esb_v1__prefijo___resto__patch",
         "parameters": [
           {
             "name": "prefijo",
@@ -326,15 +158,126 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionESB"
                 }
               }
             }
+          },
+          "401": {
+            "description": "Consumidor no registrado (X-Api-Key inválida)"
+          },
+          "403": {
+            "description": "El consumidor no tiene permiso para ese método, o CON02 intenta registrar para otro cliente"
+          },
+          "404": {
+            "description": "Ruta/recurso inexistente, o recurso de otro cliente (CON02 solo ve su cuenta)"
+          },
+          "409": {
+            "description": "Conflicto de negocio devuelto por el servicio (stock insuficiente, transición no permitida)"
+          },
+          "503": {
+            "description": "Servicio destino no disponible"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ESB – mediación"
+        ],
+        "summary": "Mediar",
+        "operationId": "mediar_esb_v1__prefijo___resto__patch",
+        "parameters": [
+          {
+            "name": "prefijo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prefijo"
+            }
+          },
+          {
+            "name": "resto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Resto"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "con01-demo-key | con02-demo-key",
+              "title": "X-Api-Key"
+            },
+            "description": "con01-demo-key | con02-demo-key"
+          },
+          {
+            "name": "x-usuario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "anonimo",
+              "title": "X-Usuario"
+            }
+          },
+          {
+            "name": "x-cliente",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cliente"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacionESB"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Consumidor no registrado (X-Api-Key inválida)"
+          },
+          "403": {
+            "description": "El consumidor no tiene permiso para ese método, o CON02 intenta registrar para otro cliente"
+          },
+          "404": {
+            "description": "Ruta/recurso inexistente, o recurso de otro cliente (CON02 solo ve su cuenta)"
+          },
+          "503": {
+            "description": "Servicio destino no disponible"
           }
         }
       },
@@ -343,7 +286,7 @@
           "ESB – mediación"
         ],
         "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo___resto__get",
+        "operationId": "mediar_esb_v1__prefijo___resto__patch",
         "parameters": [
           {
             "name": "prefijo",
@@ -410,196 +353,143 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionESB"
                 }
               }
             }
+          },
+          "401": {
+            "description": "Consumidor no registrado (X-Api-Key inválida)"
+          },
+          "403": {
+            "description": "El consumidor no tiene permiso para ese método, o CON02 intenta registrar para otro cliente"
+          },
+          "404": {
+            "description": "Ruta/recurso inexistente, o recurso de otro cliente (CON02 solo ve su cuenta)"
+          },
+          "409": {
+            "description": "Conflicto de negocio devuelto por el servicio (stock insuficiente, transición no permitida)"
+          },
+          "422": {
+            "description": "Regla de negocio devuelta por el servicio (cliente suspendido, SKU no disponible para el canal)"
+          },
+          "503": {
+            "description": "Servicio destino no disponible"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ESB – mediación"
+        ],
+        "summary": "Mediar",
+        "operationId": "mediar_esb_v1__prefijo___resto__patch",
+        "parameters": [
+          {
+            "name": "prefijo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prefijo"
+            }
+          },
+          {
+            "name": "resto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Resto"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "con01-demo-key | con02-demo-key",
+              "title": "X-Api-Key"
+            },
+            "description": "con01-demo-key | con02-demo-key"
+          },
+          {
+            "name": "x-usuario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "anonimo",
+              "title": "X-Usuario"
+            }
+          },
+          {
+            "name": "x-cliente",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cliente"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacionESB"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Consumidor no registrado (X-Api-Key inválida)"
+          },
+          "403": {
+            "description": "El consumidor no tiene permiso para ese método, o CON02 intenta registrar para otro cliente"
+          },
+          "404": {
+            "description": "Ruta/recurso inexistente, o recurso de otro cliente (CON02 solo ve su cuenta)"
+          },
+          "409": {
+            "description": "Conflicto de negocio devuelto por el servicio (stock insuficiente, transición no permitida)"
+          },
+          "503": {
+            "description": "Servicio destino no disponible"
           }
         }
       }
     },
     "/esb/v1/{prefijo}": {
-      "get": {
-        "tags": [
-          "ESB – mediación"
-        ],
-        "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo__get",
-        "parameters": [
-          {
-            "name": "prefijo",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prefijo"
-            }
-          },
-          {
-            "name": "resto",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "",
-              "title": "Resto"
-            }
-          },
-          {
-            "name": "x-api-key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "con01-demo-key | con02-demo-key",
-              "title": "X-Api-Key"
-            },
-            "description": "con01-demo-key | con02-demo-key"
-          },
-          {
-            "name": "x-usuario",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "anonimo",
-              "title": "X-Usuario"
-            }
-          },
-          {
-            "name": "x-cliente",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Cliente"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "ESB – mediación"
-        ],
-        "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo__get",
-        "parameters": [
-          {
-            "name": "prefijo",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prefijo"
-            }
-          },
-          {
-            "name": "resto",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "",
-              "title": "Resto"
-            }
-          },
-          {
-            "name": "x-api-key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "con01-demo-key | con02-demo-key",
-              "title": "X-Api-Key"
-            },
-            "description": "con01-demo-key | con02-demo-key"
-          },
-          {
-            "name": "x-usuario",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "anonimo",
-              "title": "X-Usuario"
-            }
-          },
-          {
-            "name": "x-cliente",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Cliente"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
       "patch": {
         "tags": [
           "ESB – mediación"
         ],
         "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo__get",
+        "operationId": "mediar_esb_v1__prefijo__patch",
         "parameters": [
           {
             "name": "prefijo",
@@ -667,15 +557,127 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionESB"
                 }
               }
             }
+          },
+          "401": {
+            "description": "Consumidor no registrado (X-Api-Key inválida)"
+          },
+          "403": {
+            "description": "El consumidor no tiene permiso para ese método, o CON02 intenta registrar para otro cliente"
+          },
+          "404": {
+            "description": "Ruta/recurso inexistente, o recurso de otro cliente (CON02 solo ve su cuenta)"
+          },
+          "409": {
+            "description": "Conflicto de negocio devuelto por el servicio (stock insuficiente, transición no permitida)"
+          },
+          "503": {
+            "description": "Servicio destino no disponible"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ESB – mediación"
+        ],
+        "summary": "Mediar",
+        "operationId": "mediar_esb_v1__prefijo__patch",
+        "parameters": [
+          {
+            "name": "prefijo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prefijo"
+            }
+          },
+          {
+            "name": "resto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Resto"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "con01-demo-key | con02-demo-key",
+              "title": "X-Api-Key"
+            },
+            "description": "con01-demo-key | con02-demo-key"
+          },
+          {
+            "name": "x-usuario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "anonimo",
+              "title": "X-Usuario"
+            }
+          },
+          {
+            "name": "x-cliente",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cliente"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacionESB"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Consumidor no registrado (X-Api-Key inválida)"
+          },
+          "403": {
+            "description": "El consumidor no tiene permiso para ese método, o CON02 intenta registrar para otro cliente"
+          },
+          "404": {
+            "description": "Ruta/recurso inexistente, o recurso de otro cliente (CON02 solo ve su cuenta)"
+          },
+          "503": {
+            "description": "Servicio destino no disponible"
           }
         }
       },
@@ -684,7 +686,7 @@
           "ESB – mediación"
         ],
         "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo__get",
+        "operationId": "mediar_esb_v1__prefijo__patch",
         "parameters": [
           {
             "name": "prefijo",
@@ -752,15 +754,133 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionESB"
                 }
               }
             }
+          },
+          "401": {
+            "description": "Consumidor no registrado (X-Api-Key inválida)"
+          },
+          "403": {
+            "description": "El consumidor no tiene permiso para ese método, o CON02 intenta registrar para otro cliente"
+          },
+          "404": {
+            "description": "Ruta/recurso inexistente, o recurso de otro cliente (CON02 solo ve su cuenta)"
+          },
+          "409": {
+            "description": "Conflicto de negocio devuelto por el servicio (stock insuficiente, transición no permitida)"
+          },
+          "422": {
+            "description": "Regla de negocio devuelta por el servicio (cliente suspendido, SKU no disponible para el canal)"
+          },
+          "503": {
+            "description": "Servicio destino no disponible"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ESB – mediación"
+        ],
+        "summary": "Mediar",
+        "operationId": "mediar_esb_v1__prefijo__patch",
+        "parameters": [
+          {
+            "name": "prefijo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prefijo"
+            }
+          },
+          {
+            "name": "resto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Resto"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "con01-demo-key | con02-demo-key",
+              "title": "X-Api-Key"
+            },
+            "description": "con01-demo-key | con02-demo-key"
+          },
+          {
+            "name": "x-usuario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "anonimo",
+              "title": "X-Usuario"
+            }
+          },
+          {
+            "name": "x-cliente",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cliente"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorValidacionESB"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Consumidor no registrado (X-Api-Key inválida)"
+          },
+          "403": {
+            "description": "El consumidor no tiene permiso para ese método, o CON02 intenta registrar para otro cliente"
+          },
+          "404": {
+            "description": "Ruta/recurso inexistente, o recurso de otro cliente (CON02 solo ve su cuenta)"
+          },
+          "409": {
+            "description": "Conflicto de negocio devuelto por el servicio (stock insuficiente, transición no permitida)"
+          },
+          "503": {
+            "description": "Servicio destino no disponible"
           }
         }
       }
@@ -768,58 +888,67 @@
   },
   "components": {
     "schemas": {
-      "HTTPValidationError": {
+      "ErrorCampo": {
+        "type": "object",
+        "title": "ErrorCampo",
         "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
+          "campo": {
+            "type": "string",
+            "example": "lineas.0.cantidad"
+          },
+          "mensaje": {
+            "type": "string",
+            "example": "Debe ser mayor que 0"
+          },
+          "valorRecibido": {
+            "example": -3,
+            "nullable": true
           }
         },
-        "type": "object",
-        "title": "HTTPValidationError"
-      },
-      "ValidationError": {
-        "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
-            "type": "string",
-            "title": "Message"
-          },
-          "type": {
-            "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
-          }
-        },
-        "type": "object",
         "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError"
+          "campo",
+          "mensaje"
+        ]
+      },
+      "ErrorValidacion": {
+        "type": "object",
+        "title": "ErrorValidacion",
+        "properties": {
+          "mensaje": {
+            "type": "string",
+            "example": "Solicitud inválida: revise los campos"
+          },
+          "campos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorCampo"
+            }
+          }
+        },
+        "required": [
+          "mensaje",
+          "campos"
+        ]
+      },
+      "ErrorValidacionESB": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "$ref": "#/components/schemas/ErrorValidacion"
+              }
+            }
+          },
+          "meta": {
+            "type": "object"
+          }
+        }
       }
     }
   }

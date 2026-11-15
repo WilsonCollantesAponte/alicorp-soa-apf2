@@ -46,15 +46,27 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "Cliente no existe"
+          },
+          "409": {
+            "description": "Stock insuficiente: el pedido queda OBSERVADO_SIN_STOCK"
+          },
+          "422": {
+            "description": "Regla de negocio: cliente no habilitado (suspendido / sin línea de crédito) o SKU no disponible para el canal"
           }
         }
       },
@@ -135,15 +147,18 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
           }
         }
       }
@@ -187,15 +202,21 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "Pedido no existe"
           }
         }
       }
@@ -249,15 +270,24 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "Pedido no existe"
+          },
+          "409": {
+            "description": "Transición de estado no permitida"
           }
         }
       }
@@ -324,15 +354,18 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
           }
         }
       }
@@ -377,15 +410,21 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "409": {
+            "description": "Stock insuficiente"
           }
         }
       }
@@ -429,15 +468,24 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "Reserva no existe"
+          },
+          "409": {
+            "description": "La reserva ya no está activa"
           }
         }
       }
@@ -523,15 +571,18 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
           }
         }
       },
@@ -574,15 +625,21 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "409": {
+            "description": "El cliente ya existe"
           }
         }
       }
@@ -626,15 +683,21 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "Cliente no existe"
           }
         }
       }
@@ -678,15 +741,21 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "Cliente no existe"
           }
         }
       }
@@ -731,15 +800,24 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "Pedido no existe"
+          },
+          "409": {
+            "description": "Solo se despachan pedidos CONFIRMADOS"
           }
         }
       },
@@ -804,15 +882,18 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
           }
         }
       }
@@ -856,15 +937,21 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "Despacho no existe"
           }
         }
       }
@@ -918,15 +1005,21 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "Despacho no existe"
           }
         }
       }
@@ -971,15 +1064,18 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
           }
         }
       },
@@ -1044,15 +1140,18 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
           }
         }
       }
@@ -1132,15 +1231,18 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
           }
         }
       }
@@ -1184,15 +1286,21 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "404": {
+            "description": "SKU no existe"
           }
         }
       }
@@ -1237,15 +1345,21 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "400": {
+            "description": "Validación del contrato: JSON mal formado o campos inválidos",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorValidacionServicio"
                 }
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
+          },
+          "422": {
+            "description": "Regla de negocio: SKU no disponible para el canal"
           }
         }
       }
@@ -1265,6 +1379,9 @@
                 "schema": {}
               }
             }
+          },
+          "403": {
+            "description": "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"
           }
         }
       }
@@ -1499,19 +1616,6 @@
         ],
         "title": "EstadoPedidoIn"
       },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
-      },
       "LineaPedido": {
         "properties": {
           "sku": {
@@ -1718,45 +1822,55 @@
         ],
         "title": "ReservaIn"
       },
-      "ValidationError": {
+      "ErrorCampo": {
+        "type": "object",
+        "title": "ErrorCampo",
         "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
+          "campo": {
             "type": "string",
-            "title": "Message"
+            "example": "lineas.0.cantidad"
           },
-          "type": {
+          "mensaje": {
             "type": "string",
-            "title": "Error Type"
+            "example": "Debe ser mayor que 0"
           },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
+          "valorRecibido": {
+            "example": -3,
+            "nullable": true
           }
         },
-        "type": "object",
         "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError"
+          "campo",
+          "mensaje"
+        ]
+      },
+      "ErrorValidacion": {
+        "type": "object",
+        "title": "ErrorValidacion",
+        "properties": {
+          "mensaje": {
+            "type": "string",
+            "example": "Solicitud inválida: revise los campos"
+          },
+          "campos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorCampo"
+            }
+          }
+        },
+        "required": [
+          "mensaje",
+          "campos"
+        ]
+      },
+      "ErrorValidacionServicio": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/ErrorValidacion"
+          }
+        }
       }
     }
   }

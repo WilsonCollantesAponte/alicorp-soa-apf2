@@ -76,6 +76,27 @@ def health():
     return {"estado": "UP", "proyecto": "ServiciosSOA", "servicios": ["SRV01", "SRV02", "SRV03", "SRV04", "SRV05", "SRV06"], "version": API_VERSION, "bd": motor()}
 
 
+# Contrato OpenAPI = respuestas reales (validación 400; 404/409/422 donde corresponde)
+from shared.openapi_doc import aplicar as _doc  # noqa: E402
+V = "/api/v1"
+_doc(app, {
+    ("POST", V + "/pedidos"): {404: "Cliente no existe", 409: "Stock insuficiente: el pedido queda OBSERVADO_SIN_STOCK",
+                               422: "Regla de negocio: cliente no habilitado (suspendido / sin línea de crédito) o SKU no disponible para el canal"},
+    ("GET", V + "/pedidos/{pedidoId}"): {404: "Pedido no existe"},
+    ("PATCH", V + "/pedidos/{pedidoId}/estado"): {404: "Pedido no existe", 409: "Transición de estado no permitida"},
+    ("POST", V + "/inventario/reservas"): {409: "Stock insuficiente"},
+    ("DELETE", V + "/inventario/reservas/{reservaId}"): {404: "Reserva no existe", 409: "La reserva ya no está activa"},
+    ("GET", V + "/clientes/{clienteId}"): {404: "Cliente no existe"},
+    ("GET", V + "/clientes/{clienteId}/validacion"): {404: "Cliente no existe"},
+    ("POST", V + "/clientes"): {409: "El cliente ya existe"},
+    ("POST", V + "/despachos"): {404: "Pedido no existe", 409: "Solo se despachan pedidos CONFIRMADOS"},
+    ("GET", V + "/despachos/{despachoId}"): {404: "Despacho no existe"},
+    ("PATCH", V + "/despachos/{despachoId}/estado"): {404: "Despacho no existe"},
+    ("GET", V + "/catalogo/productos/{sku}"): {404: "SKU no existe"},
+    ("POST", V + "/catalogo/cotizaciones"): {422: "Regla de negocio: SKU no disponible para el canal"},
+}, generales={403: "Origen no autorizado (X-Origen distinto de ESB, SRVxx o SWAGGER)"})
+
+
 @app.get("/api-docs", include_in_schema=False)
 def api_docs(request: Request):
     """Alias de Swagger UI (funciona también montada en /srv)."""

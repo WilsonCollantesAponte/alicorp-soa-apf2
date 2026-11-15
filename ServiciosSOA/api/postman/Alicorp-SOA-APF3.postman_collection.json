@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "5d94ee03-0741-43db-8dbb-68d22e7996a6",
+    "_postman_id": "7f99fbeb-b7c5-481b-87da-939cdc4ddd2b",
     "name": "Alicorp SOA – APF3 (ESB + SRV01–SRV06)",
     "description": "Pruebas del Cap. V (APF3). Ejecutar en orden con el Runner. baseUrl apunta al despliegue en Vercel. Datos ficticios.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -35,6 +35,10 @@
     },
     {
       "key": "despachoId",
+      "value": ""
+    },
+    {
+      "key": "pedidoIdCON02",
       "value": ""
     },
     {
@@ -614,7 +618,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('pedidoIdCON02', pm.response.json().data.pedidoId);"
                 ]
               }
             }
@@ -654,7 +659,7 @@
           ]
         },
         {
-          "name": "SRV04 tracking de despacho",
+          "name": "SRV04 tracking de su pedido",
           "request": {
             "method": "GET",
             "header": [
@@ -671,7 +676,40 @@
                 "value": "CLI-0001"
               }
             ],
-            "url": "{{baseUrl}}/esb/v1/despachos?pedidoId={{pedidoId}}",
+            "url": "{{baseUrl}}/esb/v1/despachos?pedidoId={{pedidoIdCON02}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV01 consultar su pedido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos/{{pedidoIdCON02}}",
             "description": ""
           },
           "event": [
@@ -880,6 +918,200 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 CON02 consulta despacho de otro cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/despachos/{{despachoId}}",
+            "description": "El despacho {{despachoId}} es del pedido {{pedidoId}} (CLI-0003, registrado por CON01). CON02 con X-Cliente CLI-0001 no debe verlo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 CON02 consulta pedido de otro cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos/{{pedidoId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 CON02 tracking de pedido de otro cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/despachos?pedidoId={{pedidoId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "200 CON01 sí ve ese despacho (acceso interno)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/despachos/{{despachoId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 CON02 sin cabecera X-Cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 CON02 registra pedido para otro cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoDistribuidor\": \"CLI-0002\",\n  \"items\": [\n    {\n      \"codigo\": \"ALI-FID-0001\",\n      \"cant\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
                 ]
               }
             }

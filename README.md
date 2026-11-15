@@ -24,14 +24,15 @@ Base de datos: Postgres en Neon (variable `DATABASE_URL` del proyecto de servici
 - **Swagger:** ESB https://alicorp-soa-servicios.vercel.app/docs (alias `/api-docs`) · servicios https://alicorp-soa-servicios.vercel.app/srv/docs (alias `/srv/api-docs`).
 - **Postman:** `ServiciosSOA/api/postman/Alicorp-SOA-APF3.postman_collection.json` (31 peticiones: proceso completo CON01, CON02, errores controlados). Importar en Postman y ejecutar con el *Runner*, o `npx newman run <archivo>`.
 - **Servicio reutilizado por ambas apps:** SRV06 Catálogo/Precios (`GET /catalogo/productos`, `POST /catalogo/cotizaciones`). Los dos portales ya no calculan importes ni IGV: piden la cotización a SRV06 vía ESB. SRV01, SRV03, SRV04 y SRV05 también los usan ambos portales.
+- **Alcance del distribuidor (CON02):** el ESB limita pedidos, despachos, tracking, notificaciones y clientes a la cuenta de `X-Cliente`; lo ajeno responde 404. CON01 (interno) mantiene acceso completo.
 - **Errores con JSON claro** (sobre `{ok:false, data:{error}, meta}`):
 
 | HTTP | Caso | Ejemplo |
 |---|---|---|
-| 400 | JSON mal formado o contrato inválido (`campos` con el detalle) | cantidad negativa, canal no permitido |
+| 400 | JSON mal formado, contrato inválido (`campos` con el detalle) o falta `X-Api-Key` / `X-Cliente` (CON02) | cantidad negativa, canal no permitido |
 | 401 | Consumidor no registrado | `X-Api-Key` inválida |
-| 403 | Método no permitido al consumidor / origen no confiable | CON02 `POST /inventario/reservas` |
-| 404 | Recurso o ruta inexistente | `GET /pedidos/PED-999999` |
+| 403 | Método no permitido al consumidor / origen no confiable / CON02 registrando para otro cliente | CON02 `POST /inventario/reservas` |
+| 404 | Recurso o ruta inexistente, o recurso de **otro cliente** pedido por CON02 | `GET /pedidos/PED-999999` · CON02 `GET /despachos/{id}` de otro cliente |
 | 409 | Stock insuficiente (pedido queda `OBSERVADO_SIN_STOCK`) | cantidad 99999 |
 | 422 | Regla de negocio | cliente suspendido, SKU no disponible para el canal |
 
