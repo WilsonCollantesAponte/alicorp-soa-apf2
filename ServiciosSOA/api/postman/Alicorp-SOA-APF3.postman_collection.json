@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "ca11e248-b751-413d-86ea-b6b8ecaca7f2",
+    "_postman_id": "5d94ee03-0741-43db-8dbb-68d22e7996a6",
     "name": "Alicorp SOA – APF3 (ESB + SRV01–SRV06)",
     "description": "Pruebas del Cap. V (APF3). Ejecutar en orden con el Runner. baseUrl apunta al despliegue en Vercel. Datos ficticios.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -936,7 +936,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clienteId\": \"CLI-0003\",\n  \"canal\": \"MODERNO\",\n  \"lineas\": [\n    {\n      \"sku\": \"ALI-ACE-0001\",\n      \"cantidad\": 99999\n    }\n  ]\n}"
+              "raw": "{\n  \"clienteId\": \"CLI-0003\",\n  \"canal\": \"MODERNO\",\n  \"lineas\": [\n    {\n      \"sku\": \"ALI-ACE-0001\",\n      \"cantidad\": 5000\n    }\n  ]\n}"
             }
           },
           "event": [
