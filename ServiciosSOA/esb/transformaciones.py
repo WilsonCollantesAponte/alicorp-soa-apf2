@@ -48,6 +48,8 @@ def forzar_canal_consumidor(ctx, body, params):
         params.setdefault("canal", ctx["canal"])
     if ctx["metodo"] == "POST" and isinstance(body, dict) and ctx["consumidor"] == "CON02":
         body["canal"] = "DISTRIBUIDOR"
+    elif ctx["metodo"] == "POST" and isinstance(body, dict):
+        body.setdefault("canal", ctx["canal"])
     ctx["transformado"].append("forzar_canal_consumidor")
     return body, params
 

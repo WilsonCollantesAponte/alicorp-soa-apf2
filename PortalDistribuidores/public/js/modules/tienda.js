@@ -7,9 +7,15 @@ const Tienda = {
       <div class="p">${soles(p.precio)}</div><div class="r"><input class="qty" type="number" min="1" value="10" id="q${i}" data-sku="${p.sku}"><button class="btn sm" id="b-${p.sku}" onclick="Tienda.agregar(${i})">Agregar</button></div></div>`).join('');
   },
   agregar(i) { const p = this.cat[i]; this.carrito[p.sku] = (this.carrito[p.sku] || 0) + (+document.getElementById('q' + i).value || 0); this.pintar(); },
-  pintar() {
-    let s = 0; const filas = Object.entries(this.carrito).map(([sku, c]) => { const p = this.cat.find(x => x.sku === sku); s += p.precio * c; return `<tr><td>${sku}</td><td>${p.nombre}</td><td class="num">${c}</td><td class="num">${soles(p.precio * c)}</td></tr>`; });
-    car.innerHTML = filas.join('') || '<tr><td colspan="4">Vacío</td></tr>'; tot.textContent = 'Subtotal: ' + soles(s) + ' (sin IGV)';
+  // El carrito lo valoriza SRV06 Catálogo/Precios (el mismo servicio que usa CON01), vía ESB.
+  async pintar() {
+    const lineas = Object.entries(this.carrito).filter(([, c]) => c > 0).map(([sku, cantidad]) => ({ sku, cantidad }));
+    if (!lineas.length) { car.innerHTML = '<tr><td colspan="4">Vacío</td></tr>'; tot.textContent = 'Subtotal: ' + soles(0); return; }
+    try {
+      const c = await API.post('/catalogo/cotizaciones', { lineas });
+      car.innerHTML = c.lineas.map(l => `<tr><td>${l.sku}</td><td>${l.descripcion}</td><td class="num">${l.cantidad}</td><td class="num">${soles(l.importe)}</td></tr>`).join('');
+      tot.textContent = `Subtotal ${soles(c.subtotal)} · IGV ${soles(c.igv)} · Total ${soles(c.total)} (cotización SRV06)`;
+    } catch (e) { tot.textContent = 'No se pudo cotizar: ' + e.message; }
   },
   async enviar() {
     // Formato propio del distribuidor (codigo/cant). El ESB lo convierte al modelo canónico.

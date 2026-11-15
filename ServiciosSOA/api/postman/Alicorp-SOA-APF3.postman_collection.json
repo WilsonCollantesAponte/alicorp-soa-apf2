@@ -1,0 +1,1044 @@
+{
+  "info": {
+    "_postman_id": "ca11e248-b751-413d-86ea-b6b8ecaca7f2",
+    "name": "Alicorp SOA – APF3 (ESB + SRV01–SRV06)",
+    "description": "Pruebas del Cap. V (APF3). Ejecutar en orden con el Runner. baseUrl apunta al despliegue en Vercel. Datos ficticios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const d=new Date(Date.now()+3*864e5).toISOString().slice(0,10); pm.collectionVariables.set('fecha', d);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://alicorp-soa-servicios.vercel.app"
+    },
+    {
+      "key": "keyCON01",
+      "value": "con01-demo-key"
+    },
+    {
+      "key": "keyCON02",
+      "value": "con02-demo-key"
+    },
+    {
+      "key": "pedidoId",
+      "value": "PED-000001"
+    },
+    {
+      "key": "despachoId",
+      "value": ""
+    },
+    {
+      "key": "fecha",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. CON01 Portal Comercial – proceso completo",
+      "item": [
+        {
+          "name": "ESB salud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ESB registro de rutas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/esb/v1/_registro",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV06 catálogo (precio INTERNO)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/catalogo/productos?q=primor",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV06 cotización (reutilizado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/catalogo/cotizaciones",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lineas\": [\n    {\n      \"sku\": \"ALI-ACE-0001\",\n      \"cantidad\": 5\n    },\n    {\n      \"sku\": \"ALI-GAL-0001\",\n      \"cantidad\": 10\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV03 clientes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/clientes",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV03 validación de cliente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/clientes/CLI-0003/validacion",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV02 stock CD-PIURA",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/inventario/stock?almacen=CD-PIURA",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV01 registrar pedido (orquesta SRV03→SRV06→SRV02→SRV05)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"CLI-0003\",\n  \"canal\": \"MODERNO\",\n  \"lineas\": [\n    {\n      \"sku\": \"ALI-ACE-0001\",\n      \"cantidad\": 5\n    },\n    {\n      \"sku\": \"ALI-GAL-0001\",\n      \"cantidad\": 10\n    }\n  ],\n  \"fechaRequerida\": \"{{fecha}}\",\n  \"direccionEntrega\": \"Av. Grau 1800, Piura\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('pedidoId', pm.response.json().data.pedidoId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV01 consultar pedido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos/{{pedidoId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV04 programar despacho",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/despachos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedidoId\": \"{{pedidoId}}\",\n  \"fechaProgramada\": \"{{fecha}}\",\n  \"placa\": \"P1A-123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "if (pm.response.code < 300) pm.collectionVariables.set('despachoId', pm.response.json().data.despachoId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV04 despacho EN_RUTA",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/despachos/{{despachoId}}/estado",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"EN_RUTA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV04 despacho ENTREGADO",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/despachos/{{despachoId}}/estado",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"ENTREGADO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV05 notificaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/notificaciones",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ESB trazas (auditoría de mediaciones)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/esb/v1/_trazas?n=10",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. CON02 Portal Distribuidores",
+      "item": [
+        {
+          "name": "SRV06 catálogo (precio DISTRIBUIDOR)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/catalogo/productos?q=primor",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV06 cotización (reutilizado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/catalogo/cotizaciones",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lineas\": [\n    {\n      \"sku\": \"ALI-ACE-0001\",\n      \"cantidad\": 10\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV03 mi cuenta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/clientes",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV01 pedido en formato distribuidor (ESB transforma a canónico)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoDistribuidor\": \"CLI-0001\",\n  \"items\": [\n    {\n      \"codigo\": \"ALI-FID-0001\",\n      \"cant\": 8\n    }\n  ],\n  \"entrega\": {\n    \"fecha\": \"{{fecha}}\",\n    \"direccion\": \"Av. Sánchez Cerro 1250, Piura\"\n  },\n  \"comentario\": \"Postman\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV01 mis pedidos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV04 tracking de despacho",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/despachos?pedidoId={{pedidoId}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Errores controlados",
+      "item": [
+        {
+          "name": "400 JSON mal formado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{esto no es json"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 validación de contrato (cantidad negativa)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"CLI-0003\",\n  \"canal\": \"MODERNO\",\n  \"lineas\": [\n    {\n      \"sku\": \"ALI-ACE-0001\",\n      \"cantidad\": -3\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "401 API key inválida",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "clave-falsa"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 CON02 sin permiso para reservar stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON02}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "usuario.distribuidor"
+              },
+              {
+                "key": "X-Cliente",
+                "value": "CLI-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/inventario/reservas",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "403 servicio rechaza origen no confiable",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Origen",
+                "value": "PORTAL"
+              }
+            ],
+            "url": "{{baseUrl}}/srv/api/v1/pedidos",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 pedido inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos/PED-999999",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 SKU inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/catalogo/productos/NOEXISTE",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([404]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 stock insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"CLI-0003\",\n  \"canal\": \"MODERNO\",\n  \"lineas\": [\n    {\n      \"sku\": \"ALI-ACE-0001\",\n      \"cantidad\": 99999\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 cliente suspendido (regla de negocio)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "{{keyCON01}}"
+              },
+              {
+                "key": "X-Usuario",
+                "value": "vendedor.piura01"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/esb/v1/pedidos",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": \"CLI-0005\",\n  \"canal\": \"DISTRIBUIDOR\",\n  \"lineas\": [\n    {\n      \"sku\": \"ALI-ACE-0001\",\n      \"cantidad\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([422]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Servicios directos",
+      "item": [
+        {
+          "name": "Servicios salud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/srv/health",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "SRV06 directo (X-Origen SWAGGER)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Origen",
+                "value": "SWAGGER"
+              }
+            ],
+            "url": "{{baseUrl}}/srv/api/v1/catalogo/productos?canal=INTERNO",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP esperado', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

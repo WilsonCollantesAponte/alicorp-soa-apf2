@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Alicorp SOA – Proyecto 3: Servicios SOA",
-    "description": "Servicios de negocio de la solución SOA de **gestión de pedidos y distribución** (prototipo académico APF2). Los portales CON01 y CON02 no llaman aquí directamente: entran por el ESB (puerto 8080). Datos de prueba ficticios.",
-    "version": "1.0.0-apf2"
+    "description": "Servicios de negocio de la solución SOA de **gestión de pedidos y distribución** (prototipo académico APF3). Los portales CON01 y CON02 no llaman aquí directamente: entran por el ESB (puerto 8080). Datos de prueba ficticios.",
+    "version": "1.1.0-apf3"
   },
   "paths": {
     "/api/v1/pedidos": {
@@ -1202,7 +1202,7 @@
         "tags": [
           "SRV06 Catálogo/Precios"
         ],
-        "summary": "Valorizar líneas de pedido según el canal",
+        "summary": "Valorizar líneas de pedido según el canal (subtotal, IGV 18 % y total)",
         "operationId": "cotizar_api_v1_catalogo_cotizaciones_post",
         "parameters": [
           {

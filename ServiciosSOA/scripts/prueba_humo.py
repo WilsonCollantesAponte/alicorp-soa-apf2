@@ -76,6 +76,16 @@ d = cli.get(ESB + "/notificaciones", headers=K1).json(); ok("SRV05 notificacione
 r = cli.post(ESB + "/inventario/reservas", headers=K2, json={}); ok(f"ESB bloquea POST reservas a CON02 → HTTP {r.status_code}", r.status_code == 403)
 r = cli.get(ESB + "/pedidos", headers={"X-Api-Key": "clave-falsa"}); ok(f"ESB rechaza API key inválida → HTTP {r.status_code}", r.status_code == 401)
 r = cli.get(a.srv + "/api/v1/pedidos", headers={"X-Origen": "PORTAL"}); ok(f"Servicio rechaza origen no confiable → HTTP {r.status_code}", r.status_code == 403)
+# APF3: reutilización de SRV06 por ambas apps y respuestas de error claras
+d1 = cli.post(ESB + "/catalogo/cotizaciones", headers=K1, json={"lineas": [{"sku": "ALI-ACE-0001", "cantidad": 2}]}).json()
+d2 = cli.post(ESB + "/catalogo/cotizaciones", headers=K2, json={"lineas": [{"sku": "ALI-ACE-0001", "cantidad": 2}]}).json()
+ok("SRV06 cotización reutilizada por CON01 y CON02 (IGV y total en el servicio)", d1["ok"] and d2["ok"] and d1["data"]["canal"] == "INTERNO"
+   and d2["data"]["canal"] == "DISTRIBUIDOR" and "igv" in d1["data"], [d1["data"].get("total"), d2["data"].get("total")])
+r = cli.post(ESB + "/pedidos", headers={**K1, "Content-Type": "application/json"}, content=b"no-json"); ok(f"ESB JSON mal formado → HTTP {r.status_code}", r.status_code == 400, r.json()["data"])
+r = cli.post(ESB + "/pedidos", headers=K1, json={"clienteId": "CLI-0003", "canal": "MODERNO", "lineas": [{"sku": "ALI-ACE-0001", "cantidad": -3}]})
+ok(f"SRV01 validación de contrato → HTTP {r.status_code}", r.status_code == 400 and r.json()["data"]["error"]["campos"], r.json()["data"])
+r = cli.get(ESB + "/pedidos/PED-999999", headers=K1); ok(f"SRV01 pedido inexistente → HTTP {r.status_code}", r.status_code == 404, r.json()["data"])
+r = cli.get(ESB + "/noexiste", headers=K1); ok(f"ESB ruta inexistente → HTTP {r.status_code}", r.status_code == 404, r.json()["data"])
 d = cli.get(ESB + "/_trazas", params={"n": 3}).json(); ok("ESB trazas de mediación", isinstance(d, list), d[:1])
 
 if not a.sin_portales:

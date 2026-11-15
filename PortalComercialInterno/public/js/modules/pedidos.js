@@ -11,10 +11,18 @@ const Mod = {
       <td class="num">${soles(p.precio)}</td><td class="num"><input class="qty" type="number" min="0" value="0" data-i="${i}" data-sku="${p.sku}"></td><td class="num" id="imp${i}">S/ 0.00</td></tr>`).join('');
     document.querySelectorAll('.qty').forEach(q => q.addEventListener('input', () => this.recalcular()));
   },
-  recalcular() {
-    let s = 0;
-    document.querySelectorAll('.qty').forEach(q => { const p = this.productos[q.dataset.i]; const imp = p.precio * (+q.value || 0); s += imp; document.getElementById('imp' + q.dataset.i).textContent = soles(imp); });
-    document.getElementById('tot').textContent = 'Subtotal: ' + soles(s) + ' (sin IGV)';
+  // La valorización (precio por canal, importes, IGV y total) la hace SRV06 Catálogo/Precios vía ESB.
+  recalcular() { clearTimeout(this._t); this._t = setTimeout(() => this.cotizar(), 300); },
+  async cotizar() {
+    const qs = [...document.querySelectorAll('.qty')];
+    const lineas = qs.filter(q => +q.value > 0).map(q => ({ sku: q.dataset.sku, cantidad: +q.value }));
+    qs.forEach(q => { document.getElementById('imp' + q.dataset.i).textContent = soles(0); });
+    if (!lineas.length) { document.getElementById('tot').textContent = 'Subtotal: ' + soles(0) + ' (cotización SRV06)'; return; }
+    try {
+      const c = await API.post('/catalogo/cotizaciones', { lineas });
+      c.lineas.forEach(l => { const q = qs.find(x => x.dataset.sku === l.sku); if (q) document.getElementById('imp' + q.dataset.i).textContent = soles(l.importe); });
+      document.getElementById('tot').textContent = `Subtotal ${soles(c.subtotal)} · IGV ${soles(c.igv)} · Total ${soles(c.total)} (cotización SRV06)`;
+    } catch (e) { document.getElementById('tot').textContent = 'No se pudo cotizar: ' + e.message; }
   },
   async registrar() {
     const lineas = [...document.querySelectorAll('.qty')].filter(q => +q.value > 0).map(q => ({ sku: this.productos[q.dataset.i].sku, cantidad: +q.value }));

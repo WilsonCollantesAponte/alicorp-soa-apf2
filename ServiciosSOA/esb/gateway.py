@@ -93,12 +93,20 @@ async def mediar(prefijo: str, request: Request, resto: str = "",
     body = None
     if metodo in ("POST", "PATCH"):
         raw = await request.body()
-        body = json.loads(raw) if raw else {}
+        try:
+            body = json.loads(raw) if raw else {}
+        except (ValueError, UnicodeDecodeError) as e:
+            return _sobre(False, {"error": {"mensaje": "El cuerpo no es JSON válido", "detalle": str(e)}}, meta, 400)
+        if not isinstance(body, dict):
+            return _sobre(False, {"error": {"mensaje": "El cuerpo debe ser un objeto JSON {...}"}}, meta, 400)
     params = dict(request.query_params)
     ctx = {"metodo": metodo, "prefijo": prefijo, "subruta": ("/" + resto) if resto else "", "consumidor": cid,
            "canal": ccfg["canal_por_defecto"], "usuario": x_usuario, "cliente": x_cliente, "transformado": []}
-    for nombre in ruta.get("transformaciones", {}).get(cid, []):
-        body, params = REGISTRO[nombre](ctx, body, params)
+    try:
+        for nombre in ruta.get("transformaciones", {}).get(cid, []):
+            body, params = REGISTRO[nombre](ctx, body, params)
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        return _sobre(False, {"error": {"mensaje": "El mensaje no cumple el formato esperado por el ESB", "detalle": f"{type(e).__name__}: {e}"}}, meta, 400)
     meta["transformaciones"] = ctx["transformado"]
     # 4) Comunicación con el servicio destino (REST/JSON)
     url = CFG["esb"]["destino_servicios"] + ruta["destino"] + ctx["subruta"]
@@ -107,7 +115,10 @@ async def mediar(prefijo: str, request: Request, resto: str = "",
         async with _cliente_http() as cli:
             r = await cli.request(metodo, url, params=params, json=body, headers=headers)
         status = r.status_code
-        data = r.json() if r.content else None
+        try:
+            data = r.json() if r.content else None
+        except ValueError:
+            data = {"error": f"Respuesta no JSON del servicio {ruta['servicio']}"}
     except httpx.HTTPError as e:
         status, data = 503, {"error": f"Servicio {ruta['servicio']} no disponible", "detalle": str(e)}
     # 5) Transformación de salida: sobre estándar {ok, data, meta}

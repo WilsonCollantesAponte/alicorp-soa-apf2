@@ -26,4 +26,4 @@ ESB_CONFIG = Path(os.getenv("ESB_CONFIG", BASE_DIR / "esb-config" / "routes.yaml
 # Destino del ESB: si se define, reemplaza a destino_servicios de routes.yaml
 ESB_DESTINO = os.getenv("ESB_DESTINO")
 ESB_LOG_PATH = os.getenv("ESB_LOG_PATH") or (str(_TMP / "mediaciones.jsonl") if EN_VERCEL else None)
-API_VERSION = "1.0.0-apf2"
+API_VERSION = "1.1.0-apf3"

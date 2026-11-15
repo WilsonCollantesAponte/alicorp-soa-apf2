@@ -12,7 +12,7 @@ const API = (() => {
     const sobre = await res.json();
     ultimaMeta = { status: res.status, metodo, ruta, ...sobre.meta };
     document.dispatchEvent(new CustomEvent('esb:respuesta', { detail: ultimaMeta }));
-    if (!sobre.ok) { const e = new Error(typeof sobre.data?.error === 'string' ? sobre.data.error : JSON.stringify(sobre.data?.error || sobre.data)); e.data = sobre.data; e.status = res.status; throw e; }
+    if (!sobre.ok) { const er = sobre.data?.error; const e = new Error(typeof er === 'string' ? er : er?.mensaje ? er.mensaje + (er.campos ? ': ' + er.campos.map(c => c.campo + ' ' + c.mensaje).join('; ') : er.motivos ? ': ' + er.motivos.join('; ') : '') : JSON.stringify(er || sobre.data)); e.data = sobre.data; e.status = res.status; throw e; }
     return sobre.data;
   }
   return { get: (r) => llamar('GET', r), post: (r, b) => llamar('POST', r, b), patch: (r, b) => llamar('PATCH', r, b), meta: () => ultimaMeta };

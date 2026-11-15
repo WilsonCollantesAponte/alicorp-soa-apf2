@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, Depends
 from shared.persistence.db import tx, rows
 from shared.domain.modelos import CotizacionIn
 from shared.security.seguridad import origen_confiable
+from shared.domain.reglas import calcular_totales
 
 router = APIRouter(prefix="/catalogo", tags=["SRV06 Catálogo/Precios"], dependencies=[Depends(origen_confiable)])
 
@@ -25,7 +26,7 @@ def producto(sku: str):
         precios = rows(con.execute("SELECT canal,precio,moneda,vigente_desde AS vigenteDesde FROM cat_precios WHERE sku=?", (sku,)))
     return {**dict(p), "precios": precios}
 
-@router.post("/cotizaciones", summary="Valorizar líneas de pedido según el canal")
+@router.post("/cotizaciones", summary="Valorizar líneas de pedido según el canal (subtotal, IGV 18 % y total)")
 def cotizar(body: CotizacionIn):
     lineas, subtotal = [], 0.0
     with tx() as con:
@@ -35,4 +36,5 @@ def cotizar(body: CotizacionIn):
             if not r: raise HTTPException(422, f"SKU {l.sku} no disponible para canal {body.canal}")
             imp = round(r["precio"] * l.cantidad, 2); subtotal += imp
             lineas.append({"sku": l.sku, "descripcion": r["nombre"], "cantidad": l.cantidad, "precioUnitario": r["precio"], "importe": imp})
-    return {"canal": body.canal, "moneda": "PEN", "lineas": lineas, "subtotal": round(subtotal, 2)}
+    sub, igv, total = calcular_totales(subtotal)  # misma regla de IGV que usa SRV01
+    return {"canal": body.canal, "moneda": "PEN", "lineas": lineas, "subtotal": sub, "igv": igv, "total": total}

@@ -3,7 +3,7 @@
   "info": {
     "title": "Alicorp SOA – ESB (Enterprise Service Bus ligero)",
     "description": "Puerta única de CON01 y CON02 hacia SRV01–SRV06. Enruta, transforma, valida al consumidor, agrega correlación y deja traza de cada mediación. Cabeceras: `X-Api-Key`, `X-Usuario`, `X-Cliente` (solo CON02).",
-    "version": "1.0.0-apf2"
+    "version": "1.1.0-apf3"
   },
   "paths": {
     "/health": {
@@ -87,90 +87,6 @@
     },
     "/esb/v1/{prefijo}/{resto}": {
       "get": {
-        "tags": [
-          "ESB – mediación"
-        ],
-        "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo___resto__get",
-        "parameters": [
-          {
-            "name": "prefijo",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prefijo"
-            }
-          },
-          {
-            "name": "resto",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Resto"
-            }
-          },
-          {
-            "name": "x-api-key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "con01-demo-key | con02-demo-key",
-              "title": "X-Api-Key"
-            },
-            "description": "con01-demo-key | con02-demo-key"
-          },
-          {
-            "name": "x-usuario",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "anonimo",
-              "title": "X-Usuario"
-            }
-          },
-          {
-            "name": "x-cliente",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Cliente"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
         "tags": [
           "ESB – mediación"
         ],
@@ -339,6 +255,90 @@
         }
       },
       "patch": {
+        "tags": [
+          "ESB – mediación"
+        ],
+        "summary": "Mediar",
+        "operationId": "mediar_esb_v1__prefijo___resto__get",
+        "parameters": [
+          {
+            "name": "prefijo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prefijo"
+            }
+          },
+          {
+            "name": "resto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Resto"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "con01-demo-key | con02-demo-key",
+              "title": "X-Api-Key"
+            },
+            "description": "con01-demo-key | con02-demo-key"
+          },
+          {
+            "name": "x-usuario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "anonimo",
+              "title": "X-Usuario"
+            }
+          },
+          {
+            "name": "x-cliente",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cliente"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
         "tags": [
           "ESB – mediación"
         ],
@@ -509,91 +509,6 @@
           }
         }
       },
-      "post": {
-        "tags": [
-          "ESB – mediación"
-        ],
-        "summary": "Mediar",
-        "operationId": "mediar_esb_v1__prefijo__get",
-        "parameters": [
-          {
-            "name": "prefijo",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Prefijo"
-            }
-          },
-          {
-            "name": "resto",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "",
-              "title": "Resto"
-            }
-          },
-          {
-            "name": "x-api-key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "con01-demo-key | con02-demo-key",
-              "title": "X-Api-Key"
-            },
-            "description": "con01-demo-key | con02-demo-key"
-          },
-          {
-            "name": "x-usuario",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "anonimo",
-              "title": "X-Usuario"
-            }
-          },
-          {
-            "name": "x-cliente",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Cliente"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
       "delete": {
         "tags": [
           "ESB – mediación"
@@ -680,6 +595,91 @@
         }
       },
       "patch": {
+        "tags": [
+          "ESB – mediación"
+        ],
+        "summary": "Mediar",
+        "operationId": "mediar_esb_v1__prefijo__get",
+        "parameters": [
+          {
+            "name": "prefijo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Prefijo"
+            }
+          },
+          {
+            "name": "resto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Resto"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "con01-demo-key | con02-demo-key",
+              "title": "X-Api-Key"
+            },
+            "description": "con01-demo-key | con02-demo-key"
+          },
+          {
+            "name": "x-usuario",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "anonimo",
+              "title": "X-Usuario"
+            }
+          },
+          {
+            "name": "x-cliente",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Cliente"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
         "tags": [
           "ESB – mediación"
         ],
