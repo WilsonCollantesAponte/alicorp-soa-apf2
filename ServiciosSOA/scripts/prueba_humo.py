@@ -36,7 +36,7 @@ def ok(nombre, cond, muestra=None):
 
 r = cli.get(a.srv + "/health").json(); ok("Servicios /health", r.get("estado") == "UP", r)
 r = cli.get(a.esb + "/health").json(); ok("ESB /health", r.get("estado") == "UP", r)
-r = cli.get(ESB + "/_registro").json(); ok("ESB registro de rutas (6)", len(r) == 6, [x["rutaPublica"] + "→" + x["servicio"] for x in r])
+r = cli.get(ESB + "/_registro").json(); ok("ESB registro de rutas (7)", len(r) == 7, [x["rutaPublica"] + "→" + x["servicio"] for x in r])
 
 d = cli.get(ESB + "/catalogo/productos", params={"q": "primor"}, headers=K1).json()
 ok("SRV06 catálogo vía ESB [CON01] (búsqueda sin distinguir mayúsculas)", d["ok"] and d["data"] and d["data"][0]["canal"] == "INTERNO",

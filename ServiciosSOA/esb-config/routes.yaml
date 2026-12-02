@@ -57,3 +57,8 @@ rutas:
     transformaciones:
       CON01: [forzar_canal_consumidor]
       CON02: [forzar_canal_consumidor]
+  - id: R07
+    prefijo: auditoria
+    servicio: AUD
+    destino: /auditoria
+    metodos: { CON01: [GET], CON02: [] }

@@ -71,6 +71,17 @@ async def _bd_middleware(request: Request, call_next):
     return await call_next(request)
 
 
+from fastapi import Depends  # noqa: E402
+from shared.security.seguridad import origen_confiable  # noqa: E402
+from shared.audit.auditoria import listar as _listar_auditoria  # noqa: E402
+
+
+@app.get("/api/v1/auditoria", tags=["Auditoría"], summary="Bitácora de operaciones (quién, cuándo, qué, resultado)",
+         dependencies=[Depends(origen_confiable)])
+def auditoria(n: int = 50, servicio: str | None = None, usuario: str | None = None):
+    return _listar_auditoria(n, servicio, usuario)
+
+
 @app.get("/health", tags=["Salud"])
 def health():
     return {"estado": "UP", "proyecto": "ServiciosSOA", "servicios": ["SRV01", "SRV02", "SRV03", "SRV04", "SRV05", "SRV06"], "version": API_VERSION, "bd": motor()}
